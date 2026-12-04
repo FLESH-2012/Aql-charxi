@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aql Charxi — Mantiqiy va Matematik Boshqotirmalar O'yini</title>
+    <style>
+        /* ==========================================================================
+           1. ASOSIY O'ZGARUVCHILAR VA DIZAYN TIZIMI (DESIGN TOKENS)
+           ========================================================================== */
+        :root {
+            --bg-primary: #f1f5f9;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            
+            --accent-primary: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.25);
+            
+            --success: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.15);
+            --danger: #ef4444;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --warning: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.15);
+            --purple: #8b5cf6;
+            --cyan: #06b6d4;
+
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.09);
+            --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.14);
+            
+            --radius-sm: 10px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            --transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0b1120;
+            --bg-secondary: #151e32;
+            --bg-tertiary: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+
+            --accent-primary: #818cf8;
+            --accent-hover: #6366f1;
+            --accent-glow: rgba(129, 140, 248, 0.25);
+
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.55);
+        }
+
+        /* ==========================================================================
+           2. RESET VA UMUMIY STILLAR
+           ========================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            line-height: 1.5;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            background: none;
+            color: inherit;
+            transition: var(--transition);
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           3. ANIMATSIYALAR
+           ========================================================================== */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-7px); }
+            40%, 80% { transform: translateX(7px); }
+        }
+
+        .animate-fade {
+            animation: fadeIn 0.35s ease forwards;
+        }
+
+        .animate-pop {
+            animation: pop 0.32s ease;
+        }
+
+        .animate-shake {
+            animation: shake 0.38s ease;
+        }
+
+        /* ==========================================================================
+           4. HEADER (SARLAVHA QISMI)
+           ========================================================================== */
+        header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 22px;
+            box-shadow: 0 4px 14px var(--accent-glow);
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .brand-text span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            display: block;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background-color: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+        }
+
+        .icon-btn:hover {
+            background-color: var(--accent-primary);
+            color: #fff;
+        }
+
+        /* ==========================================================================
+           5. ASOSIY KONTEYNER VA DASHBOARD (BOSH MENYU)
+           ========================================================================== */
+        main {
+            flex: 1;
+            max-width: 960px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 18px 40px;
+        }
+
+        /* Statistika paneli */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px 14px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-icon {
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 99px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.2));
+            color: var(--accent-primary);
+        }
+
+        /* Marafon banneri */
+        .marathon-banner {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #db2777 100%);
+            border-radius: var(--radius-lg);
+            padding: 22px 24px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 28px rgba(79, 70, 229, 0.3);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .marathon-banner:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 34px rgba(79, 70, 229, 0.4);
+        }
+
+        .marathon-info h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .marathon-info p {
+            font-size: 0.88rem;
+            opacity: 0.92;
+        }
+
+        .marathon-btn {
+            background-color: #ffffff;
+            color: #4f46e5;
+            font-weight: 800;
+            font-size: 0.9rem;
+            padding: 12px 20px;
+            border-radius: 14px;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Mini o'yinlar kartochkalari */
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 14px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .mode-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: left;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .mode-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .mode-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .mode-tag {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 99px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .mode-card h3 {
+            font-size: 1.12rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+
+        .mode-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            flex-grow: 1;
+        }
+
+        .mode-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        /* ==========================================================================
+           6. O'YIN MAYDONI (ARENA)
+           ========================================================================== */
+        .arena-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        .arena-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 12px;
+            background-color: var(--bg-tertiary);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .back-btn:hover {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .hud-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .hud-pill {
+            padding: 6px 12px;
+            border-radius: 12px;
+            background-color: var(--bg-tertiary);
+            font-size: 0.85rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .hud-pill.combo {
+            background-color: var(--warning-bg);
+            color: var(--warning);
+        }
+
+        .hud-pill.score {
+            background-color: var(--success-bg);
+            color: var(--success);
+        }
+
+        /* Taymer chizig'i */
+        .timer-track {
+            width: 100%;
+            height: 8px;
+            background-color: var(--bg-tertiary);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #10b981, #6366f1);
+            border-radius: 99px;
+            transition: width 0.25s linear, background-color 0.3s ease;
+        }
+
+        .timer-fill.danger {
+            background: var(--danger);
+        }
+
+        /* Qiyinlik darajasi tanlovi (Speed Math uchun) */
+        .difficulty-bar {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .diff-btn {
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+        }
+
+        .diff-btn.active {
+            background-color: var(--accent-primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        /* Savol / Misol maydoni */
+        .question-box {
+            background-color: var(--bg-primary);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 28px 18px;
+            text-align: center;
+            margin-bottom: 20px;
+            min-height: 140px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .question-subtitle {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 10px;
+        }
+
+        .question-main {
+            font-size: 2.3rem;
+            font-weight: 900;
+            letter-spacing: -0.02em;
+            word-break: break-word;
+        }
+
+        /* Variantlar tugmalari */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: var(--bg-tertiary);
+            border: 2px solid transparent;
+            border-radius: var(--radius-md);
+            padding: 16px 14px;
+            font-size: 1.2rem;
+            font-weight: 800;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent-primary);
+            background-color: var(--bg-secondary);
+        }
+
+        .option-btn.correct {
+            background-color: var(--success) !important;
+            color: #ffffff !important;
+            border-color: var(--success) !important;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--danger) !important;
+            color: #ffffff !important;
+            border-color: var(--danger) !important;
+        }
+
+        /* Speed Math uchun klaviatura va input */
+        .math-input-display {
+            width: 100%;
+            max-width: 280px;
+            margin: 12px auto 0;
+            padding: 10px 16px;
+            border-radius: 12px;
+            background-color: var(--bg-secondary);
+            border: 2px solid var(--accent-primary);
+            font-size: 1.7rem;
+            font-weight: 800;
+            text-align: center;
+            color: var(--accent-primary);
+            min-height: 54px;
+        }
+
+        .numpad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            max-width: 340px;
+            margin: 0 auto;
+        }
+
+        .num-btn {
+            background-color: var(--bg-tertiary);
+            border-radius: 14px;
+            padding: 15px;
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .num-btn:hover {
+            background-color: var(--border-color);
+        }
+
+        .num-btn.submit {
+            background-color: var(--success);
+            color: #ffffff;
+        }
+
+        .num-btn.clear {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        /* Sonlar ketma-ketligi izoh bloki */
+        .explanation-box {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: var(--radius-md);
+            background-color: var(--warning-bg);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .action-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .primary-btn {
+            flex: 1;
+            padding: 14px 20px;
+            border-radius: 14px;
+            background-color: var(--accent-primary);
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 800;
+            box-shadow: 0 4px 14px var(--accent-glow);
+        }
+
+        .primary-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .secondary-btn {
+            padding: 14px 18px;
+            border-radius: 14px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* ==========================================================================
+           7. XOTIRA MATRITSASI (MEMORY GRID)
+           ========================================================================== */
+        .memory-grid {
+            display: grid;
+            gap: 10px;
+            margin: 0 auto;
+            max-width: 340px;
+            aspect-ratio: 1 / 1;
+        }
+
+        .mem-tile {
+            background-color: var(--bg-tertiary);
+            border-radius: 14px;
+            border: 2px solid var(--border-color);
+            transition: transform 0.18s ease, background-color 0.2s ease;
+        }
+
+        .mem-tile.lit {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-color: #a5b4fc;
+            transform: scale(0.95);
+            box-shadow: 0 0 18px var(--accent-glow);
+        }
+
+        .mem-tile.found {
+            background-color: var(--success);
+            border-color: #6ee7b7;
+        }
+
+        .mem-tile.missed {
+            background-color: var(--warning);
+            border-color: #fcd34d;
+        }
+
+        .mem-tile.error {
+            background-color: var(--danger);
+            border-color: #fca5a5;
+        }
+
+        /* ==========================================================================
+           8. STROOP TESTI MAXSUS STILLARI
+           ========================================================================== */
+        .stroop-prompt-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 99px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .stroop-word {
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: 0.05em;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        /* ==========================================================================
+           9. YAKUNIY NATIJALAR EKRANI (SUMMARY)
+           ========================================================================== */
+        .summary-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+            max-width: 520px;
+            margin: 0 auto;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .trophy-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: #fff;
+            font-size: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            box-shadow: 0 10px 25px rgba(245, 158, 11, 0.35);
+        }
+
+        .record-badge {
+            display: inline-block;
+            background-color: var(--success-bg);
+            color: var(--success);
+            font-weight: 800;
+            font-size: 0.82rem;
+            padding: 5px 14px;
+            border-radius: 99px;
+            margin-bottom: 12px;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 22px 0;
+        }
+
+        .sum-box {
+            background-color: var(--bg-primary);
+            padding: 14px 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .sum-box strong {
+            display: block;
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: var(--accent-primary);
+        }
+
+        .sum-box span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* ==========================================================================
+           10. FOOTER VA RESPONSIVE DIZAYN
+           ========================================================================== */
+        footer {
+            text-align: center;
+            padding: 18px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .modes-grid {
+                grid-template-columns: 1fr;
+            }
+            .marathon-banner {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .marathon-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .question-main {
+                font-size: 1.85rem;
+            }
+            .stroop-word {
+                font-size: 2.3rem;
+            }
+            .arena-card {
+                padding: 18px 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <header>
+        <div class="header-inner">
+            <div class="brand" onclick="goHome()">
+                <div class="brand-logo">🧠</div>
+                <div class="brand-text">
+                    <h1>Aql Charxi</h1>
+                    <span>Mantiqiy va matematik boshqotirmalar</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button id="soundToggle" class="icon-btn" title="Ovozni yoqish/o'chirish">🔊</button>
+                <button id="themeToggle" class="icon-btn" title="Tungi/Kunduzgi rejim">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main>
+        <!-- 1. BOSH MENYU (DASHBOARD HUB) -->
+        <section id="hubView" class="animate-fade">
+            <!-- Statistika -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-value" id="statTotalScore">0</div>
+                    <div class="stat-label">Umumiy ball</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-value" id="statBestStreak">0</div>
+                    <div class="stat-label">Eng yaxshi seriya</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎮</div>
+                    <div class="stat-value" id="statGamesPlayed">0</div>
+                    <div class="stat-label">O'ynalgan o'yinlar</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎓</div>
+                    <div class="stat-value"><span class="rank-badge" id="statRank">Boshlang'ich</span></div>
+                    <div class="stat-label">Aql darajasi</div>
+                </div>
+            </div>
+
+            <!-- Aralash Marafon -->
+            <div class="marathon-banner" onclick="startGame('marathon')">
+                <div class="marathon-info">
+                    <h2>⚡ Aralash Marafon (90 soniya)</h2>
+                    <p>Barcha 4 ta yo'nalishdan aralash savollar! Tezlik, mantiq, diqqat va xotirani bir vaqtda sinang.</p>
+                </div>
+                <button class="marathon-btn">Boshlash →</button>
+            </div>
+
+            <!-- 4 ta Mini-O'yin -->
+            <div class="section-title">
+                <span>Mashg'ulot yo'nalishini tanlang</span>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">4 ta mini-o'yin</span>
+            </div>
+
+            <div class="modes-grid">
+                <!-- O'yin 1 -->
+                <button class="mode-card" onclick="startGame('math')">
+                    <div>
+                        <div class="mode-top">
+                            <div class="mode-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">➕</div>
+                            <span class="mode-tag">60 soniya • Tezlik</span>
+                        </div>
+                        <h3>Tezkor Arifmetika</h3>
+                        <p>Qo'shish, ayirish, ko'paytirish va bo'lish misollarini vaqt tugashidan oldin yeching. Ketma-ket to'g'ri javoblar kombo ball beradi.</p>
+                    </div>
+                    <div class="mode-footer">
+                        <span>Oson / O'rta / Qiyin</span>
+                        <span>O'ynash →</span>
+                    </div>
+                </button>
+
+                <!-- O'yin 2 -->
+                <button class="mode-card" onclick="startGame('sequence')">
+                    <div>
+                        <div class="mode-top">
+                            <div class="mode-icon" style="background: rgba(99, 102, 241, 0.15); color: #6366f1;">🔢</div>
+                            <span class="mode-tag">10 savol • Mantiq</span>
+                        </div>
+                        <h3>Sonlar Ketma-ketligi</h3>
+                        <p>Mantiqiy qonuniyatni toping va tushirib qoldirilgan sonni aniqlang. Har bir savoldan so'ng batafsil yechim izohi ko'rsatiladi.</p>
+                    </div>
+                    <div class="mode-footer">
+                        <span>Izohli o'rganish</span>
+                        <span>O'ynash →</span>
+                    </div>
+                </button>
+
+                <!-- O'yin 3 -->
+                <button class="mode-card" onclick="startGame('stroop')">
+                    <div>
+                        <div class="mode-top">
+                            <div class="mode-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">🎨</div>
+                            <span class="mode-tag">45 soniya • Diqqat</span>
+                        </div>
+                        <h3>Stroop va Diqqat Testi</h3>
+                        <p>So'z ma'nosi va uning yozilgan rangi o'rtasidagi chalg'ituvchi ta'sirni yengib, shartga mos to'g'ri rangni toping.</p>
+                    </div>
+                    <div class="mode-footer">
+                        <span>Kognitiv moslashuv</span>
+                        <span>O'ynash →</span>
+                    </div>
+                </button>
+
+                <!-- O'yin 4 -->
+                <button class="mode-card" onclick="startGame('memory')">
+                    <div>
+                        <div class="mode-top">
+                            <div class="mode-icon" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6;">🧩</div>
+                            <span class="mode-tag">Bosqichli • Xotira</span>
+                        </div>
+                        <h3>Xotira Matritsasi</h3>
+                        <p>2 soniya davomida yonib o'chadigan katakchalar shaklini eslab qoling va ularni aniq tiklang. Har bosqichda maydon kengayadi.</p>
+                    </div>
+                    <div class="mode-footer">
+                        <span>3×3 → 4×4 → 5×5</span>
+                        <span>O'ynash →</span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. O'YIN ARENASI -->
+        <section id="arenaView" class="hidden animate-fade">
+            <div class="arena-card" id="arenaCard">
+                <!-- Yuqori boshqaruv paneli -->
+                <div class="arena-header">
+                    <button class="back-btn" onclick="goHome()">← Menyuga</button>
+                    <div class="hud-pills">
+                        <div class="hud-pill" id="hudTimer">⏱️ 60s</div>
+                        <div class="hud-pill combo" id="hudCombo">🔥 ×1</div>
+                        <div class="hud-pill score" id="hudScore">⭐ 0</div>
+                    </div>
+                </div>
+
+                <!-- Taymer progress chizig'i -->
+                <div class="timer-track" id="timerTrack">
+                    <div class="timer-fill" id="timerFill"></div>
+                </div>
+
+                <!-- Dinamik o'yin ichki qismi shu yerga yuklanadi -->
+                <div id="gameStage"></div>
+            </div>
+        </section>
+
+        <!-- 3. YAKUNIY NATIJALAR EKRANI -->
+        <section id="summaryView" class="hidden animate-fade">
+            <div class="summary-card">
+                <div class="trophy-circle" id="summaryTrophy">🏆</div>
+                <div id="newRecordBadge" class="record-badge hidden">🎉 Yangi shaxsiy rekord!</div>
+                <h2 id="summaryTitle" style="font-size: 1.5rem; font-weight: 900;">Mashg'ulot yakunlandi!</h2>
+                <p id="summarySubtitle" style="font-size: 0.9rem; color: var(--text-muted); margin-top: 4px;">Ajoyib natija! Miyangizni charxlashda davom eting.</p>
+
+                <div class="summary-stats">
+                    <div class="sum-box">
+                        <strong id="sumScore">0</strong>
+                        <span>To'plangan ball</span>
+                    </div>
+                    <div class="sum-box">
+                        <strong id="sumAccuracy">0%</strong>
+                        <span>Aniqlik darajasi</span>
+                    </div>
+                    <div class="sum-box">
+                        <strong id="sumStreak">0</strong>
+                        <span>Maks. seriya</span>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <button class="secondary-btn" onclick="goHome()">Bosh menyu</button>
+                    <button class="primary-btn" id="playAgainBtn">Qayta o'ynash ↻</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer>
+        Aql Charxi — Har kuni 5 daqiqa miya mashqi. Barcha natijalar qurilmangizda saqlanadi.
+    </footer>
+
+    <!-- ==================== JAVASCRIPT MANTIQI ==================== -->
+    <script>
+        /* ==========================================================================
+           1. HOLAT VA LOCALSTORAGE BOSHQARUVI
+           ========================================================================== */
+        const STORAGE_KEY = 'aql_charxi_stats_v1';
+
+        let stats = {
+            totalScore: 0,
+            bestStreak: 0,
+            gamesPlayed: 0,
+            theme: 'light',
+            sound: true
+        };
+
+        // O'yin sessiyasi holati
+        let session = {
+            mode: null,
+            score: 0,
+            correctCount: 0,
+            totalAttempts: 0,
+            streak: 0,
+            maxSessionStreak: 0,
+            timeLeft: 60,
+            maxTime: 60,
+            timerId: null,
+            difficulty: 'easy', // easy, medium, hard
+            questionIndex: 0,
+            isMarathon: false,
+            locked: false
+        };
+
+        // Web Audio API orqali yengil ovoz effektlari (tashqi faylsiz)
+        const AudioFX = {
+            ctx: null,
+            play(type) {
+                if (!stats.sound) return;
+                try {
+                    if (!this.ctx) {
+                        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    }
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    const now = this.ctx.currentTime;
+                    if (type === 'correct') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(523.25, now); // C5
+                        osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.12); // G5
+                        gain.gain.setValueAtTime(0.12, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                        osc.start(now);
+                        osc.stop(now + 0.18);
+                    } else if (type === 'wrong') {
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(220, now);
+                        osc.frequency.linearRampToValueAtTime(150, now + 0.2);
+                        gain.gain.setValueAtTime(0.14, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                        osc.start(now);
+                        osc.stop(now + 0.22);
+                    } else if (type === 'click') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(420, now);
+                        gain.gain.setValueAtTime(0.05, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                        osc.start(now);
+                        osc.stop(now + 0.05);
+                    }
+                } catch (e) {
+                    // Brauzer audio bloklasa xato bermasligi uchun
+                }
+            }
+        };
+
+        function loadStats() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    stats = { ...stats, ...JSON.parse(saved) };
+                }
+            } catch (e) {}
+            applyTheme();
+            updateSoundIcon();
+            renderDashboardStats();
+        }
+
+        function saveStats() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+            } catch (e) {}
+        }
+
+        function getBrainRank(score) {
+            if (score >= 5000) return "Daho 🧠";
+            if (score >= 2500) return "Akademik 🎓";
+            if (score >= 1000) return "Bilimdon 💡";
+            if (score >= 300) return "Zukko ⚡";
+            return "Boshlang'ich 🌱";
+        }
+
+        function renderDashboardStats() {
+            document.getElementById('statTotalScore').textContent = stats.totalScore.toLocaleString('uz-UZ');
+            document.getElementById('statBestStreak').textContent = stats.bestStreak;
+            document.getElementById('statGamesPlayed').textContent = stats.gamesPlayed;
+            document.getElementById('statRank').textContent = getBrainRank(stats.totalScore);
+        }
+
+        /* ==========================================================================
+           2. MAVZU (DARK/LIGHT) VA OVOZ SOZLAMALARI
+           ========================================================================== */
+        function applyTheme() {
+            document.documentElement.setAttribute('data-theme', stats.theme);
+            document.getElementById('themeToggle').textContent = stats.theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            stats.theme = stats.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveStats();
+            AudioFX.play('click');
+        });
+
+        function updateSoundIcon() {
+            document.getElementById('soundToggle').textContent = stats.sound ? '🔊' : '🔇';
+        }
+
+        document.getElementById('soundToggle').addEventListener('click', () => {
+            stats.sound = !stats.sound;
+            updateSoundIcon();
+            saveStats();
+            if (stats.sound) AudioFX.play('click');
+        });
+
+        /* ==========================================================================
+           3. NAVIGATSIYA VA EKRANLARNI ALMASHTIRISH
+           ========================================================================== */
+        function showView(viewId) {
+            ['hubView', 'arenaView', 'summaryView'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            const target = document.getElementById(viewId);
+            target.classList.remove('hidden');
+            target.classList.remove('animate-fade');
+            void target.offsetWidth;
+            target.classList.add('animate-fade');
+        }
+
+        function stopTimer() {
+            if (session.timerId) {
+                clearInterval(session.timerId);
+                session.timerId = null;
+            }
+        }
+
+        function goHome() {
+            stopTimer();
+            renderDashboardStats();
+            showView('hubView');
+        }
+
+        function updateHUD() {
+            document.getElementById('hudScore').textContent = `⭐ ${session.score}`;
+            const mult = Math.min(5, Math.floor(session.streak / 3) + 1);
+            document.getElementById('hudCombo').textContent = `🔥 ×${mult} (${session.streak})`;
+        }
+
+        function registerAnswer(isCorrect, basePoints = 15) {
+            session.totalAttempts++;
+            const card = document.getElementById('arenaCard');
+
+            if (isCorrect) {
+                AudioFX.play('correct');
+                session.correctCount++;
+                session.streak++;
+                if (session.streak > session.maxSessionStreak) {
+                    session.maxSessionStreak = session.streak;
+                }
+                const multiplier = Math.min(5, Math.floor((session.streak - 1) / 3) + 1);
+                session.score += basePoints * multiplier;
+
+                card.classList.remove('animate-pop');
+                void card.offsetWidth;
+                card.classList.add('animate-pop');
+            } else {
+                AudioFX.play('wrong');
+                session.streak = 0;
+                card.classList.remove('animate-shake');
+                void card.offsetWidth;
+                card.classList.add('animate-shake');
+            }
+            updateHUD();
+        }
+
+        function startTimer(seconds, onEnd) {
+            stopTimer();
+            session.timeLeft = seconds;
+            session.maxTime = seconds;
+            const timerEl = document.getElementById('hudTimer');
+            const fillEl = document.getElementById('timerFill');
+            document.getElementById('timerTrack').classList.remove('hidden');
+
+            timerEl.textContent = `⏱️ ${session.timeLeft}s`;
+            fillEl.style.width = '100%';
+            fillEl.classList.remove('danger');
+
+            session.timerId = setInterval(() => {
+                session.timeLeft--;
+                timerEl.textContent = `⏱️ ${Math.max(0, session.timeLeft)}s`;
+                const pct = Math.max(0, (session.timeLeft / session.maxTime) * 100);
+                fillEl.style.width = `${pct}%`;
+
+                if (session.timeLeft <= 10) {
+                    fillEl.classList.add('danger');
+                }
+
+                if (session.timeLeft <= 0) {
+                    stopTimer();
+                    onEnd();
+                }
+            }, 1000);
+        }
+
+        /* ==========================================================================
+           4. O'YINNI BOSHLASH VA YAKUNLASH
+           ========================================================================== */
+        function startGame(mode) {
+            AudioFX.play('click');
+            stopTimer();
+            session = {
+                mode: mode,
+                score: 0,
+                correctCount: 0,
+                totalAttempts: 0,
+                streak: 0,
+                maxSessionStreak: 0,
+                timeLeft: 60,
+                maxTime: 60,
+                timerId: null,
+                difficulty: session.difficulty || 'easy',
+                questionIndex: 0,
+                isMarathon: mode === 'marathon',
+                locked: false
+            };
+
+            updateHUD();
+            showView('arenaView');
+
+            if (mode === 'math') initSpeedMath();
+            else if (mode === 'sequence') initSequenceGame();
+            else if (mode === 'stroop') initStroopGame();
+            else if (mode === 'memory') initMemoryGame();
+            else if (mode === 'marathon') initMarathon();
+        }
+
+        function finishGame(customTitle = "Mashg'ulot yakunlandi!") {
+            stopTimer();
+            const isNewRecord = session.maxSessionStreak > stats.bestStreak && session.maxSessionStreak > 0;
+            if (isNewRecord) {
+                stats.bestStreak = session.maxSessionStreak;
+            }
+            stats.totalScore += session.score;
+            stats.gamesPlayed += 1;
+            saveStats();
+
+            const accuracy = session.totalAttempts > 0
+                ? Math.round((session.correctCount / session.totalAttempts) * 100)
+                : 0;
+
+            document.getElementById('summaryTitle').textContent = customTitle;
+            document.getElementById('sumScore').textContent = `+${session.score}`;
+            document.getElementById('sumAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('sumStreak').textContent = session.maxSessionStreak;
+
+            const badge = document.getElementById('newRecordBadge');
+            if (isNewRecord) badge.classList.remove('hidden');
+            else badge.classList.add('hidden');
+
+            document.getElementById('playAgainBtn').onclick = () => startGame(session.mode);
+            showView('summaryView');
+        }
+
+        /* ==========================================================================
+           5. MINI-O'YIN 1: TEZKOR ARIFMETIKA (SPEED MATH)
+           ========================================================================== */
+        let currentMathAnswer = 0;
+        let currentUserMathInput = '';
+
+        function initSpeedMath() {
+            startTimer(60, () => finishGame("Vaqt tugadi! Tezkor Arifmetika"));
+            renderSpeedMathUI();
+            nextMathQuestion();
+        }
+
+        function setMathDifficulty(diff) {
+            if (session.difficulty === diff) return;
+            session.difficulty = diff;
+            AudioFX.play('click');
+            renderSpeedMathUI();
+            nextMathQuestion();
+        }
+
+        function renderSpeedMathUI() {
+            const stage = document.getElementById('gameStage');
+            stage.innerHTML = `
+                ${!session.isMarathon ? `
+                <div class="difficulty-bar">
+                    <button class="diff-btn ${session.difficulty === 'easy' ? 'active' : ''}" onclick="setMathDifficulty('easy')">Oson</button>
+                    <button class="diff-btn ${session.difficulty === 'medium' ? 'active' : ''}" onclick="setMathDifficulty('medium')">O'rta</button>
+                    <button class="diff-btn ${session.difficulty === 'hard' ? 'active' : ''}" onclick="setMathDifficulty('hard')">Qiyin</button>
+                </div>` : ''}
+                <div class="question-box">
+                    <div class="question-subtitle">Misolni tezda yeching</div>
+                    <div class="question-main" id="mathExpr">12 + 8 = ?</div>
+                    <div class="math-input-display" id="mathInputDisplay">?</div>
+                </div>
+                <div class="numpad-grid">
+                    ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="num-btn" onclick="pressMathDigit('${n}')">${n}</button>`).join('')}
+                    <button class="num-btn clear" onclick="clearMathInput()">⌫</button>
+                    <button class="num-btn" onclick="pressMathDigit('0')">0</button>
+                    <button class="num-btn submit" onclick="submitMathAnswer()">✓</button>
+                </div>
+            `;
+        }
+
+        function generateMathProblem(diff) {
+            const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+            let a, b, op, ans;
+
+            if (diff === 'easy') {
+                op = ['+', '-'][rand(0, 1)];
+                a = rand(3, 35);
+                b = rand(2, 25);
+                if (op === '-' && b > a) [a, b] = [b, a];
+                ans = op === '+' ? a + b : a - b;
+            } else if (diff === 'medium') {
+                op = ['+', '-', '×', '÷'][rand(0, 3)];
+                if (op === '+') { a = rand(15, 85); b = rand(12, 75); ans = a + b; }
+                else if (op === '-') { a = rand(30, 99); b = rand(10, a - 5); ans = a - b; }
+                else if (op === '×') { a = rand(3, 14); b = rand(3, 12); ans = a * b; }
+                else { b = rand(3, 12); ans = rand(3, 12); a = b * ans; }
+            } else {
+                op = ['+', '-', '×', '÷'][rand(0, 3)];
+                if (op === '+') { a = rand(45, 190); b = rand(35, 180); ans = a + b; }
+                else if (op === '-') { a = rand(80, 250); b = rand(25, a - 15); ans = a - b; }
+                else if (op === '×') { a = rand(7, 22); b = rand(6, 16); ans = a * b; }
+                else { b = rand(6, 18); ans = rand(7, 19); a = b * ans; }
+            }
+            return { text: `${a} ${op} ${b} = ?`, answer: ans };
+        }
+
+        function nextMathQuestion() {
+            const q = generateMathProblem(session.difficulty);
+            currentMathAnswer = q.answer;
+            currentUserMathInput = '';
+            const exprEl = document.getElementById('mathExpr');
+            const dispEl = document.getElementById('mathInputDisplay');
+            if (exprEl) exprEl.textContent = q.text;
+            if (dispEl) dispEl.textContent = '?';
+        }
+
+        function pressMathDigit(digit) {
+            if (currentUserMathInput.length >= 5) return;
+            AudioFX.play('click');
+            currentUserMathInput += digit;
+            document.getElementById('mathInputDisplay').textContent = currentUserMathInput;
+
+            // Agar kiritilgan son to'g'ri javobga teng bo'lsa va raqamlar soni yetarli bo'lsa avtomatik tekshirish
+            if (parseInt(currentUserMathInput, 10) === currentMathAnswer) {
+                setTimeout(() => submitMathAnswer(), 90);
+            }
+        }
+
+        function clearMathInput() {
+            AudioFX.play('click');
+            currentUserMathInput = currentUserMathInput.slice(0, -1);
+            document.getElementById('mathInputDisplay').textContent = currentUserMathInput || '?';
+        }
+
+        function submitMathAnswer() {
+            if (!currentUserMathInput) return;
+            const userVal = parseInt(currentUserMathInput, 10);
+            const points = session.difficulty === 'hard' ? 25 : (session.difficulty === 'medium' ? 18 : 12);
+            const isCorrect = userVal === currentMathAnswer;
+            registerAnswer(isCorrect, points);
+
+            if (session.isMarathon) {
+                nextMarathonStep();
+            } else {
+                nextMathQuestion();
+            }
+        }
+
+        // Fizik klaviatura qo'llab-quvvatlashi
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('arenaView').classList.contains('hidden')) return;
+            const isMathVisible = document.getElementById('mathInputDisplay');
+            if (!isMathVisible) return;
+
+            if (e.key >= '0' && e.key <= '9') {
+                pressMathDigit(e.key);
+            } else if (e.key === 'Backspace') {
+                clearMathInput();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                submitMathAnswer();
+            }
+        });
+
+        /* ==========================================================================
+           6. MINI-O'YIN 2: SONLAR KETMA-KETLIGI (LOGIC SEQUENCES + IZOH)
+           ========================================================================== */
+        let currentSeqPuzzle = null;
+
+        function initSequenceGame() {
+            document.getElementById('timerTrack').classList.add('hidden');
+            session.questionIndex = 0;
+            nextSequenceQuestion();
+        }
+
+        function generateSequencePuzzle() {
+            const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+            const type = rand(0, 5);
+            let seq = [];
+            let answer = 0;
+            let explanation = '';
+
+            if (type === 0) {
+                // Arifmetik progressiya
+                const start = rand(2, 20);
+                const step = rand(3, 12);
+                for (let i = 0; i < 5; i++) seq.push(start + i * step);
+                answer = seq[4];
+                seq[4] = '?';
+                explanation = `Har bir keyingi son oldingisiga +${step} qo'shish orqali hosil bo'lgan (${start + 3 * step} + ${step} = ${answer}).`;
+            } else if (type === 1) {
+                // Geometrik progressiya
+                const start = rand(2, 5);
+                const mult = rand(2, 3);
+                for (let i = 0; i < 5; i++) seq.push(start * Math.pow(mult, i));
+                answer = seq[4];
+                seq[4] = '?';
+                explanation = `Har bir keyingi son oldingisini ${mult} ga ko'paytirish orqali topiladi (${seq[3]} × ${mult} = ${answer}).`;
+            } else if (type === 2) {
+                // O'sib boruvchi farq (+2, +3, +4, +5...)
+                let curr = rand(1, 10);
+                let step = rand(2, 4);
+                seq.push(curr);
+                for (let i = 0; i < 4; i++) {
+                    curr += (step + i);
+                    seq.push(curr);
+                }
+                answer = seq[4];
+                seq[4] = '?';
+                explanation = `Qo'shilayotgan son har safar 1 taga ortib bormoqda: +${step}, +${step+1}, +${step+2}, +${step+3}. Demak, ${seq[3]} + ${step+3} = ${answer}.`;
+            } else if (type === 3) {
+                // Fibonachchi uslubi
+                const a = rand(1, 5);
+                const b = rand(2, 6);
+                seq = [a, b, a + b, a + 2 * b, 2 * a + 3 * b];
+                answer = seq[4];
+                seq[4] = '?';
+                explanation = `Fibonachchi qoidasi: har bir son o'zidan oldingi ikkita sonning yig'indisiga teng (${seq[2]} + ${seq[3]} = ${answer}).`;
+            } else if (type === 4) {
+                // Kvadrat sonlar + siljish
+                const shift = rand(0, 4);
+                const startN = rand(1, 4);
+                for (let i = 0; i < 5; i++) {
+                    const n = startN + i;
+                    seq.push(n * n + shift);
+                }
+                answer = seq[4];
+                seq[4] = '?';
+                const lastN = startN + 4;
+                explanation = shift === 0
+                    ? `Ketma-ket sonlarning kvadratlari: ${startN}², ${startN+1}², ${startN+2}², ${startN+3}², ${lastN}² = ${answer}.`
+                    : `Sonlar kvadratiga ${shift} qo'shilgan (n² + ${shift}): ${lastN}² + ${shift} = ${answer}.`;
+            } else {
+                // Juft va toq o'rinlarda almashinuvchi qonuniyat
+                const a = rand(10, 20);
+                const b = rand(2, 6);
+                seq = [a, b, a + 3, b * 2, a + 6];
+                answer = seq[4];
+                seq[4] = '?';
+                explanation = `Toq o'rindagi sonlar (+3) ga ortib bormoqda: ${seq[0]} → ${seq[2]} → ${answer}.`;
+            }
+
+            // 4 ta noyob variant tayyorlash
+            const options = new Set([answer]);
+            while (options.size < 4) {
+                const offset = rand(-12, 14);
+                const candidate = answer + offset;
+                if (candidate > 0 && candidate !== answer) {
+                    options.add(candidate);
+                }
+            }
+
+            return {
+                display: seq.join(' ,  '),
+                answer,
+                options: Array.from(options).sort(() => Math.random() - 0.5),
+                explanation
+            };
+        }
+
+        function nextSequenceQuestion() {
+            if (!session.isMarathon && session.questionIndex >= 10) {
+                finishGame("10 ta mantiqiy savol yakunlandi!");
+                return;
+            }
+            session.questionIndex++;
+            session.locked = false;
+            currentSeqPuzzle = generateSequencePuzzle();
+
+            if (!session.isMarathon) {
+                document.getElementById('hudTimer').textContent = `📊 ${session.questionIndex}/10`;
+            }
+
+            const stage = document.getElementById('gameStage');
+            stage.innerHTML = `
+                <div class="question-box">
+                    <div class="question-subtitle">Qonuniyatni toping va "?" o'rnidagi sonni tanlang</div>
+                    <div class="question-main" style="font-size: 1.85rem;">${currentSeqPuzzle.display}</div>
+                </div>
+                <div class="options-grid" id="seqOptions">
+                    ${currentSeqPuzzle.options.map(opt => `
+                        <button class="option-btn" onclick="checkSequenceAnswer(${opt}, this)">${opt}</button>
+                    `).join('')}
+                </div>
+                <div id="seqFeedback" class="hidden"></div>
+            `;
+        }
+
+        function checkSequenceAnswer(selected, btnEl) {
+            if (session.locked) return;
+            session.locked = true;
+
+            const isCorrect = selected === currentSeqPuzzle.answer;
+            registerAnswer(isCorrect, 20);
+
+            const buttons = document.querySelectorAll('#seqOptions .option-btn');
+            buttons.forEach(b => {
+                b.disabled = true;
+                if (parseInt(b.textContent, 10) === currentSeqPuzzle.answer) {
+                    b.classList.add('correct');
+                }
+            });
+            if (!isCorrect) btnEl.classList.add('wrong');
+
+            const fb = document.getElementById('seqFeedback');
+            fb.classList.remove('hidden');
+            fb.innerHTML = `
+                <div class="explanation-box animate-fade">
+                    <strong>${isCorrect ? '✅ To‘g‘ri topdingiz!' : '❌ Noto‘g‘ri javob.'} Izoh / Yechim:</strong><br>
+                    ${currentSeqPuzzle.explanation}
+                </div>
+                <div class="action-row">
+                    <button class="primary-btn" onclick="${session.isMarathon ? 'nextMarathonStep()' : 'nextSequenceQuestion()'}">
+                        Keyingi savol →
+                    </button>
+                </div>
+            `;
+        }
+
+        /* ==========================================================================
+           7. MINI-O'YIN 3: STROOP VA DIQQAT TESTI
+           ========================================================================== */
+        const STROOP_COLORS = [
+            { name: 'QIZIL', hex: '#ef4444' },
+            { name: "KO'K", hex: '#3b82f6' },
+            { name: 'YASHIL', hex: '#10b981' },
+            { name: 'SARIQ', hex: '#eab308' }
+        ];
+
+        let currentStroopTarget = '';
+
+        function initStroopGame() {
+            startTimer(45, () => finishGame("Vaqt tugadi! Stroop Diqqat Testi"));
+            nextStroopQuestion();
+        }
+
+        function nextStroopQuestion() {
+            session.locked = false;
+            const rand = (n) => Math.floor(Math.random() * n);
+            const wordObj = STROOP_COLORS[rand(STROOP_COLORS.length)];
+            let inkObj = STROOP_COLORS[rand(STROOP_COLORS.length)];
+            // Ko'proq chalg'ituvchi bo'lishi uchun matn va rang har xil bo'lishini ta'minlash
+            if (Math.random() < 0.8) {
+                while (inkObj.name === wordObj.name) {
+                    inkObj = STROOP_COLORS[rand(STROOP_COLORS.length)];
+                }
+            }
+
+            const askMeaning = Math.random() < 0.5;
+            currentStroopTarget = askMeaning ? wordObj.name : inkObj.name;
+
+            const shuffled = [...STROOP_COLORS].sort(() => Math.random() - 0.5);
+
+            const stage = document.getElementById('gameStage');
+            stage.innerHTML = `
+                <div class="question-box">
+                    <div class="stroop-prompt-badge" style="color: ${askMeaning ? 'var(--accent-primary)' : 'var(--warning)'};">
+                        ${askMeaning ? "📝 MATN MA'NOSINI tanlang" : "🎨 MATN RANGINI tanlang"}
+                    </div>
+                    <div class="stroop-word" style="color: ${inkObj.hex};">${wordObj.name}</div>
+                </div>
+                <div class="options-grid" id="stroopOptions">
+                    ${shuffled.map(c => `
+                        <button class="option-btn" onclick="checkStroopAnswer('${c.name}', this)">${c.name}</button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function checkStroopAnswer(chosenName, btnEl) {
+            if (session.locked) return;
+            session.locked = true;
+
+            const isCorrect = chosenName === currentStroopTarget;
+            registerAnswer(isCorrect, 15);
+
+            const buttons = document.querySelectorAll('#stroopOptions .option-btn');
+            buttons.forEach(b => {
+                b.disabled = true;
+                if (b.textContent === currentStroopTarget) b.classList.add('correct');
+            });
+            if (!isCorrect) btnEl.classList.add('wrong');
+
+            setTimeout(() => {
+                if (session.isMarathon) nextMarathonStep();
+                else if (session.timeLeft > 0) nextStroopQuestion();
+            }, 380);
+        }
+
+        /* ==========================================================================
+           8. MINI-O'YIN 4: XOTIRA MATRITSASI (MEMORY GRID)
+           ========================================================================== */
+        let memLevel = 1;
+        let memPattern = new Set();
+        let memSelected = new Set();
+        let memPhase = 'memorize'; // memorize | recall
+
+        function initMemoryGame() {
+            document.getElementById('timerTrack').classList.add('hidden');
+            memLevel = 1;
+            startMemoryRound();
+        }
+
+        function startMemoryRound() {
+            memSelected.clear();
+            memPattern.clear();
+            memPhase = 'memorize';
+
+            // Bosqichga qarab panjara o'lchami: 1-3 -> 3x3, 4-7 -> 4x4, 8+ -> 5x5
+            const gridSize = memLevel <= 3 ? 3 : (memLevel <= 7 ? 4 : 5);
+            const totalTiles = gridSize * gridSize;
+            const targetCount = Math.min(totalTiles - 2, memLevel + 2);
+
+            while (memPattern.size < targetCount) {
+                memPattern.add(Math.floor(Math.random() * totalTiles));
+            }
+
+            if (!session.isMarathon) {
+                document.getElementById('hudTimer').textContent = `🧩 Bosqich ${memLevel}`;
+            }
+
+            const stage = document.getElementById('gameStage');
+            stage.innerHTML = `
+                <div style="text-align: center; margin-bottom: 14px;">
+                    <span class="stroop-prompt-badge" id="memStatusBadge">👀 Kataklarni eslab qoling...</span>
+                </div>
+                <div class="memory-grid" id="memGrid" style="grid-template-columns: repeat(${gridSize}, 1fr);">
+                    ${Array.from({ length: totalTiles }).map((_, idx) => `
+                        <button class="mem-tile ${memPattern.has(idx) ? 'lit' : ''}" data-idx="${idx}" onclick="handleMemTileClick(${idx}, this)"></button>
+                    `).join('')}
+                </div>
+            `;
+
+            // 1.8 soniyadan so'ng yashirish
+            setTimeout(() => {
+                const tiles = document.querySelectorAll('#memGrid .mem-tile');
+                tiles.forEach(t => t.classList.remove('lit'));
+                const badge = document.getElementById('memStatusBadge');
+                if (badge) badge.textContent = `👆 ${targetCount} ta katakni toping!`;
+                memPhase = 'recall';
+            }, 1800);
+        }
+
+        function handleMemTileClick(idx, tileEl) {
+            if (memPhase !== 'recall' || memSelected.has(idx)) return;
+
+            if (memPattern.has(idx)) {
+                AudioFX.play('click');
+                memSelected.add(idx);
+                tileEl.classList.add('found');
+
+                if (memSelected.size === memPattern.size) {
+                    memPhase = 'done';
+                    registerAnswer(true, 20 + memLevel * 5);
+                    document.getElementById('memStatusBadge').textContent = "✅ Ajoyib xotira!";
+                    memLevel++;
+                    setTimeout(() => {
+                        if (session.isMarathon) nextMarathonStep();
+                        else startMemoryRound();
+                    }, 700);
+                }
+            } else {
+                memPhase = 'done';
+                tileEl.classList.add('error');
+                registerAnswer(false, 0);
+
+                // Qolgan to'g'ri kataklarni ko'rsatish
+                document.querySelectorAll('#memGrid .mem-tile').forEach(t => {
+                    const i = parseInt(t.dataset.idx, 10);
+                    if (memPattern.has(i) && !memSelected.has(i)) {
+                        t.classList.add('missed');
+                    }
+                });
+
+                document.getElementById('memStatusBadge').textContent = "❌ Xato katak bosildi!";
+                setTimeout(() => {
+                    if (session.isMarathon) {
+                        nextMarathonStep();
+                    } else if (memLevel > 1) {
+                        memLevel--;
+                        startMemoryRound();
+                    } else {
+                        finishGame(`Xotira Matritsasi — ${memLevel}-bosqich`);
+                    }
+                }, 1100);
+            }
+        }
+
+        /* ==========================================================================
+           9. ARALASH MARAFON REJIMI (MIXED MARATHON)
+           ========================================================================== */
+        const MARATHON_POOL = ['math', 'sequence', 'stroop', 'memory'];
+
+        function initMarathon() {
+            startTimer(90, () => finishGame("Aralash Marafon yakunlandi!"));
+            nextMarathonStep();
+        }
+
+        function nextMarathonStep() {
+            if (session.timeLeft <= 0) return;
+            const nextSub = MARATHON_POOL[Math.floor(Math.random() * MARATHON_POOL.length)];
+            if (nextSub === 'math') {
+                session.difficulty = 'medium';
+                renderSpeedMathUI();
+                nextMathQuestion();
+            } else if (nextSub === 'sequence') {
+                nextSequenceQuestion();
+            } else if (nextSub === 'stroop') {
+                nextStroopQuestion();
+            } else if (nextSub === 'memory') {
+                memLevel = Math.min(4, Math.floor(session.correctCount / 3) + 1);
+                startMemoryRound();
+            }
+        }
+
+        // Ilova yuklanganda statistikani ishga tushirish
+        window.addEventListener('DOMContentLoaded', loadStats);
+    </script>
+</body>
+</html>
+</body>
+</html>
